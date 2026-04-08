@@ -1,0 +1,520 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --brand:#1a56db;--brand-light:#eff6ff;--brand-dark:#1e40af;
+    --surface:var(--color-background-primary);--surface2:var(--color-background-secondary);--surface3:var(--color-background-tertiary);
+    --border:var(--color-border-tertiary);--border2:var(--color-border-secondary);
+    --txt:var(--color-text-primary);--txt2:var(--color-text-secondary);--txt3:var(--color-text-tertiary);
+    --radius:var(--border-radius-md);--radius-lg:var(--border-radius-lg);
+    --ff:'Sora',sans-serif;--mono:'JetBrains Mono',monospace;
+    --success-bg:var(--color-background-success);--success-txt:var(--color-text-success);
+    --warn-bg:var(--color-background-warning);--warn-txt:var(--color-text-warning);
+    --danger-bg:var(--color-background-danger);--danger-txt:var(--color-text-danger);
+    --info-bg:var(--color-background-info);--info-txt:var(--color-text-info);
+  }
+  body{font-family:var(--ff);font-size:14px;color:var(--txt);background:transparent}
+
+  /* Layout shell */
+  .app{display:flex;flex-direction:column;min-height:700px;background:var(--surface3);border:0.5px solid var(--border);border-radius:var(--radius-lg);overflow:hidden}
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:0 20px;height:52px;background:var(--surface);border-bottom:0.5px solid var(--border);flex-shrink:0}
+  .topbar-left{display:flex;align-items:center;gap:16px}
+  .logo{font-weight:600;font-size:15px;color:var(--brand);letter-spacing:-0.3px}
+  .tenant-badge{background:var(--info-bg);color:var(--info-txt);font-size:11px;font-weight:500;padding:3px 10px;border-radius:20px;font-family:var(--mono)}
+  .topbar-right{display:flex;align-items:center;gap:10px}
+  .avatar{width:30px;height:30px;border-radius:50%;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600}
+
+  /* Nav tabs */
+  .nav-tabs{display:flex;gap:2px;padding:0 20px;background:var(--surface);border-bottom:0.5px solid var(--border)}
+  .nav-tab{padding:10px 16px;font-size:13px;font-weight:500;color:var(--txt2);cursor:pointer;border-bottom:2px solid transparent;transition:all 0.15s;white-space:nowrap}
+  .nav-tab:hover{color:var(--txt)}
+  .nav-tab.active{color:var(--brand);border-bottom-color:var(--brand)}
+
+  /* Content area */
+  .content{flex:1;overflow-y:auto;padding:24px;display:none}
+  .content.active{display:block}
+
+  /* Cards */
+  .card{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:20px}
+  .card-sm{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--radius);padding:16px}
+
+  /* Metric cards */
+  .metrics-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:20px}
+  .metric-card{background:var(--surface2);border-radius:var(--radius);padding:16px}
+  .metric-label{font-size:11px;font-weight:500;color:var(--txt2);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px}
+  .metric-val{font-size:26px;font-weight:600;color:var(--txt);letter-spacing:-0.5px}
+  .metric-sub{font-size:11px;color:var(--txt3);margin-top:4px}
+
+  /* Status badges */
+  .badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:500;padding:3px 9px;border-radius:20px}
+  .badge-open{background:#eff6ff;color:#1d4ed8}
+  .badge-progress{background:var(--warn-bg);color:var(--warn-txt)}
+  .badge-resolved{background:var(--success-bg);color:var(--success-txt)}
+  .badge-closed{background:var(--surface2);color:var(--txt2)}
+  .badge-urgent{background:var(--danger-bg);color:var(--danger-txt)}
+  .badge-medium{background:var(--warn-bg);color:var(--warn-txt)}
+  .badge-low{background:var(--success-bg);color:var(--success-txt)}
+
+  /* Priority dot */
+  .dot{width:7px;height:7px;border-radius:50%;display:inline-block}
+  .dot-urgent{background:#ef4444}
+  .dot-medium{background:#f59e0b}
+  .dot-low{background:#22c55e}
+
+  /* Table */
+  .tbl{width:100%;border-collapse:collapse}
+  .tbl th{font-size:11px;font-weight:600;color:var(--txt2);text-transform:uppercase;letter-spacing:0.5px;padding:8px 12px;text-align:left;border-bottom:0.5px solid var(--border2)}
+  .tbl td{padding:11px 12px;border-bottom:0.5px solid var(--border);font-size:13px;vertical-align:middle}
+  .tbl tr:last-child td{border-bottom:none}
+  .tbl tr:hover td{background:var(--surface2);cursor:pointer}
+  .tbl-id{font-family:var(--mono);font-size:12px;color:var(--txt2)}
+
+  /* Ticket detail layout */
+  .ticket-layout{display:grid;grid-template-columns:1fr 280px;gap:20px}
+  .ticket-thread{display:flex;flex-direction:column;gap:14px}
+  .message-block{display:flex;gap:12px}
+  .msg-avatar{width:32px;height:32px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:#fff}
+  .msg-body{flex:1;background:var(--surface2);border-radius:var(--radius);padding:12px 14px}
+  .msg-header{display:flex;justify-content:space-between;margin-bottom:6px}
+  .msg-name{font-weight:500;font-size:13px}
+  .msg-time{font-size:11px;color:var(--txt3)}
+  .msg-text{font-size:13px;line-height:1.6;color:var(--txt2)}
+  .agent-block .msg-body{background:var(--brand-light)}
+  .reply-box{margin-top:8px}
+  .reply-box textarea{width:100%;border:0.5px solid var(--border2);border-radius:var(--radius);padding:12px;font-family:var(--ff);font-size:13px;color:var(--txt);background:var(--surface);resize:none;height:80px;outline:none}
+  .reply-box textarea:focus{border-color:var(--brand)}
+
+  /* Sidebar meta */
+  .meta-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:0.5px solid var(--border);font-size:13px}
+  .meta-row:last-child{border-bottom:none}
+  .meta-key{color:var(--txt2)}
+  .meta-val{font-weight:500;text-align:right}
+
+  /* Tenant selector */
+  .tenant-list{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+  .tenant-card{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:16px;cursor:pointer;transition:border-color 0.15s}
+  .tenant-card:hover,.tenant-card.active{border-color:var(--brand)}
+  .tenant-card.active{border-width:2px}
+  .tenant-name{font-weight:600;font-size:14px;margin-bottom:4px}
+  .tenant-meta{font-size:12px;color:var(--txt2)}
+  .tenant-indicator{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:6px}
+
+  /* Login */
+  .login-wrap{min-height:680px;display:flex;align-items:center;justify-content:center;background:var(--surface3)}
+  .login-card{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:40px 36px;width:360px}
+  .login-logo{font-size:22px;font-weight:600;color:var(--brand);letter-spacing:-0.5px;margin-bottom:6px}
+  .login-sub{font-size:13px;color:var(--txt2);margin-bottom:28px}
+  .field{margin-bottom:16px}
+  .field label{display:block;font-size:12px;font-weight:500;color:var(--txt2);margin-bottom:6px}
+  .field input,.field select{width:100%;border:0.5px solid var(--border2);border-radius:var(--radius);padding:9px 12px;font-family:var(--ff);font-size:13px;color:var(--txt);background:var(--surface);outline:none}
+  .field input:focus,.field select:focus{border-color:var(--brand)}
+  .login-btn{width:100%;padding:10px;background:var(--brand);color:#fff;border:none;border-radius:var(--radius);font-family:var(--ff);font-size:13px;font-weight:600;cursor:pointer;margin-top:6px}
+  .login-btn:hover{background:var(--brand-dark)}
+  .login-tabs{display:flex;gap:0;margin-bottom:24px;border:0.5px solid var(--border2);border-radius:var(--radius);overflow:hidden}
+  .login-tab{flex:1;padding:8px;text-align:center;font-size:12px;font-weight:500;color:var(--txt2);cursor:pointer;background:var(--surface)}
+  .login-tab.active{background:var(--brand);color:#fff}
+
+  /* Portal */
+  .portal-header{background:var(--brand);color:#fff;padding:24px 24px 20px;border-radius:var(--radius-lg) var(--radius-lg) 0 0;margin:-24px -24px 20px}
+  .portal-h1{font-size:20px;font-weight:600;margin-bottom:4px}
+  .portal-sub{font-size:13px;opacity:0.8}
+  .portal-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .portal-action{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:18px;cursor:pointer;transition:border-color 0.15s;display:flex;align-items:center;gap:14px}
+  .portal-action:hover{border-color:var(--brand)}
+  .portal-icon{width:40px;height:40px;border-radius:var(--radius);background:var(--brand-light);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:18px}
+  .portal-action-name{font-weight:500;font-size:13px}
+  .portal-action-desc{font-size:12px;color:var(--txt2);margin-top:2px}
+
+  /* Buttons */
+  .btn{padding:7px 16px;border-radius:var(--radius);font-family:var(--ff);font-size:12px;font-weight:500;cursor:pointer;border:0.5px solid var(--border2);background:var(--surface);color:var(--txt);transition:background 0.12s}
+  .btn:hover{background:var(--surface2)}
+  .btn-primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .btn-primary:hover{background:var(--brand-dark)}
+  .btn-sm{padding:5px 12px;font-size:11px}
+
+  /* Misc */
+  .section-title{font-size:13px;font-weight:600;color:var(--txt);margin-bottom:12px}
+  .row-between{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+  .search-bar{display:flex;align-items:center;gap:8px;background:var(--surface2);border:0.5px solid var(--border);border-radius:var(--radius);padding:7px 12px;width:220px}
+  .search-bar input{border:none;background:transparent;font-family:var(--ff);font-size:13px;color:var(--txt);outline:none;flex:1}
+  .divider{border:none;border-top:0.5px solid var(--border);margin:16px 0}
+  .chart-bar-wrap{display:flex;flex-direction:column;gap:8px}
+  .chart-bar-row{display:flex;align-items:center;gap:10px;font-size:12px}
+  .chart-bar-label{width:70px;color:var(--txt2);text-align:right;flex-shrink:0}
+  .chart-bar-track{flex:1;height:10px;background:var(--surface2);border-radius:20px;overflow:hidden}
+  .chart-bar-fill{height:100%;border-radius:20px;background:var(--brand);transition:width 0.6s cubic-bezier(.4,0,.2,1)}
+  .chart-bar-val{width:28px;font-family:var(--mono);font-size:11px;color:var(--txt2)}
+  .empty-state{text-align:center;padding:40px;color:var(--txt3);font-size:13px}
+  .tag{display:inline-block;font-size:10px;font-weight:500;padding:2px 8px;border-radius:20px;background:var(--surface2);color:var(--txt2);border:0.5px solid var(--border)}
+</style>
+
+<div class="app">
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="logo">⬡ DeskFlow</div>
+      <div class="tenant-badge" id="activeTenantBadge">Acme Corp</div>
+    </div>
+    <div class="topbar-right">
+      <button class="btn btn-sm" onclick="switchView('tickets')">+ New ticket</button>
+      <div class="avatar" id="userAvatar">SA</div>
+    </div>
+  </div>
+
+  <!-- Nav tabs -->
+  <div class="nav-tabs">
+    <div class="nav-tab active" onclick="switchTab('login')">Login</div>
+    <div class="nav-tab" onclick="switchTab('dashboard')">Dashboard</div>
+    <div class="nav-tab" onclick="switchTab('tickets')">Tickets</div>
+    <div class="nav-tab" onclick="switchTab('portal')">Customer Portal</div>
+  </div>
+
+  <!-- VIEW: Login -->
+  <div class="content active" id="view-login">
+    <div class="login-wrap">
+      <div class="login-card">
+        <div class="login-logo">⬡ DeskFlow</div>
+        <div class="login-sub">Multi-tenant support platform</div>
+        <div class="login-tabs">
+          <div class="login-tab active" onclick="toggleRole(this,'Agent')">Agent login</div>
+          <div class="login-tab" onclick="toggleRole(this,'Admin')">Admin login</div>
+          <div class="login-tab" onclick="toggleRole(this,'Customer')">Customer</div>
+        </div>
+        <div class="field">
+          <label>Organization slug</label>
+          <input type="text" placeholder="acme-corp" id="orgSlug" value="acme-corp"/>
+        </div>
+        <div class="field">
+          <label>Email address</label>
+          <input type="email" placeholder="you@company.com"/>
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" placeholder="••••••••"/>
+        </div>
+        <button class="login-btn" onclick="doLogin()">Sign in as <span id="roleLabel">Agent</span></button>
+        <div style="text-align:center;margin-top:14px;font-size:12px;color:var(--txt3)">Powered by DeskFlow · Multi-tenant SaaS</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW: Dashboard -->
+  <div class="content" id="view-dashboard">
+    <div class="row-between">
+      <div>
+        <div style="font-size:16px;font-weight:600;margin-bottom:2px">Dashboard</div>
+        <div style="font-size:12px;color:var(--txt2)">Across all tenants · Last 30 days</div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-sm" onclick="switchTab('login')">Switch tenant</button>
+        <select style="font-size:12px;padding:5px 10px;border:0.5px solid var(--border2);border-radius:var(--radius);background:var(--surface);color:var(--txt);font-family:var(--ff)" onchange="filterTenant(this.value)" id="tenantFilter">
+          <option value="all">All tenants</option>
+          <option value="acme">Acme Corp</option>
+          <option value="stellar">Stellar Labs</option>
+          <option value="orbit">Orbit Media</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Metrics -->
+    <div class="metrics-grid">
+      <div class="metric-card"><div class="metric-label">Open tickets</div><div class="metric-val" id="m1">142</div><div class="metric-sub">+12 this week</div></div>
+      <div class="metric-card"><div class="metric-label">In progress</div><div class="metric-val" id="m2">67</div><div class="metric-sub">avg 4.2h until reply</div></div>
+      <div class="metric-card"><div class="metric-label">Resolved</div><div class="metric-val" id="m3">891</div><div class="metric-sub">this month</div></div>
+      <div class="metric-card"><div class="metric-label">Satisfaction</div><div class="metric-val" id="m4">94%</div><div class="metric-sub">from 312 ratings</div></div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <!-- Tenant breakdown -->
+      <div class="card">
+        <div class="section-title">Open tickets by tenant</div>
+        <div class="chart-bar-wrap">
+          <div class="chart-bar-row"><div class="chart-bar-label">Acme Corp</div><div class="chart-bar-track"><div class="chart-bar-fill" style="width:72%"></div></div><div class="chart-bar-val">58</div></div>
+          <div class="chart-bar-row"><div class="chart-bar-label">Stellar Labs</div><div class="chart-bar-track"><div class="chart-bar-fill" style="width:45%"></div></div><div class="chart-bar-val">36</div></div>
+          <div class="chart-bar-row"><div class="chart-bar-label">Orbit Media</div><div class="chart-bar-track"><div class="chart-bar-fill" style="width:30%"></div></div><div class="chart-bar-val">24</div></div>
+          <div class="chart-bar-row"><div class="chart-bar-label">Nova Tech</div><div class="chart-bar-track"><div class="chart-bar-fill" style="width:20%"></div></div><div class="chart-bar-val">16</div></div>
+          <div class="chart-bar-row"><div class="chart-bar-label">Others</div><div class="chart-bar-track"><div class="chart-bar-fill" style="width:10%"></div></div><div class="chart-bar-val">8</div></div>
+        </div>
+      </div>
+      <!-- Tenants list -->
+      <div class="card">
+        <div class="section-title">Active tenants</div>
+        <div class="tenant-list" style="grid-template-columns:1fr 1fr;margin-bottom:0">
+          <div class="tenant-card active" onclick="selectTenant(this,'Acme Corp','AC','#1a56db')">
+            <div class="tenant-name"><span class="tenant-indicator" style="background:#1a56db"></span>Acme Corp</div>
+            <div class="tenant-meta">58 open · Pro plan</div>
+          </div>
+          <div class="tenant-card" onclick="selectTenant(this,'Stellar Labs','SL','#7c3aed')">
+            <div class="tenant-name"><span class="tenant-indicator" style="background:#7c3aed"></span>Stellar Labs</div>
+            <div class="tenant-meta">36 open · Business</div>
+          </div>
+          <div class="tenant-card" onclick="selectTenant(this,'Orbit Media','OM','#0891b2')">
+            <div class="tenant-name"><span class="tenant-indicator" style="background:#0891b2"></span>Orbit Media</div>
+            <div class="tenant-meta">24 open · Starter</div>
+          </div>
+          <div class="tenant-card" onclick="selectTenant(this,'Nova Tech','NT','#059669')">
+            <div class="tenant-name"><span class="tenant-indicator" style="background:#059669"></span>Nova Tech</div>
+            <div class="tenant-meta">16 open · Pro plan</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent activity -->
+    <div class="card" style="margin-top:16px">
+      <div class="row-between" style="margin-bottom:12px">
+        <div class="section-title" style="margin-bottom:0">Recent tickets</div>
+        <button class="btn btn-sm" onclick="switchTab('tickets')">View all →</button>
+      </div>
+      <table class="tbl">
+        <thead><tr><th>#</th><th>Subject</th><th>Tenant</th><th>Priority</th><th>Status</th><th>Assigned</th></tr></thead>
+        <tbody>
+          <tr onclick="openTicket('TK-1042')"><td class="tbl-id">TK-1042</td><td>Payment gateway timeout on checkout</td><td><span class="tag">Acme Corp</span></td><td><span class="badge badge-urgent"><span class="dot dot-urgent"></span>Urgent</span></td><td><span class="badge badge-open">Open</span></td><td>Sarah A.</td></tr>
+          <tr onclick="openTicket('TK-1041')"><td class="tbl-id">TK-1041</td><td>API rate limit hitting in bulk export</td><td><span class="tag">Stellar Labs</span></td><td><span class="badge badge-medium"><span class="dot dot-medium"></span>Medium</span></td><td><span class="badge badge-progress">In progress</span></td><td>James T.</td></tr>
+          <tr onclick="openTicket('TK-1040')"><td class="tbl-id">TK-1040</td><td>Dashboard not loading on Safari 17</td><td><span class="tag">Orbit Media</span></td><td><span class="badge badge-low"><span class="dot dot-low"></span>Low</span></td><td><span class="badge badge-resolved">Resolved</span></td><td>Maria L.</td></tr>
+          <tr onclick="openTicket('TK-1039')"><td class="tbl-id">TK-1039</td><td>SSO login loop after password reset</td><td><span class="tag">Acme Corp</span></td><td><span class="badge badge-urgent"><span class="dot dot-urgent"></span>Urgent</span></td><td><span class="badge badge-open">Open</span></td><td>Unassigned</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- VIEW: Tickets -->
+  <div class="content" id="view-tickets">
+    <div id="ticket-list-view">
+      <div class="row-between">
+        <div style="font-size:16px;font-weight:600">Tickets</div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <div class="search-bar"><svg width="13" height="13" viewBox="0 0 16 16" fill="none"><circle cx="6.5" cy="6.5" r="5" stroke="var(--txt3)" stroke-width="1.5"/><path d="m11 11 3 3" stroke="var(--txt3)" stroke-width="1.5" stroke-linecap="round"/></svg><input placeholder="Search tickets…"/></div>
+          <select style="font-size:12px;padding:5px 10px;border:0.5px solid var(--border2);border-radius:var(--radius);background:var(--surface);color:var(--txt);font-family:var(--ff)"><option>All status</option><option>Open</option><option>In progress</option><option>Resolved</option></select>
+          <select style="font-size:12px;padding:5px 10px;border:0.5px solid var(--border2);border-radius:var(--radius);background:var(--surface);color:var(--txt);font-family:var(--ff)"><option>All tenants</option><option>Acme Corp</option><option>Stellar Labs</option><option>Orbit Media</option></select>
+          <button class="btn btn-primary btn-sm">+ New ticket</button>
+        </div>
+      </div>
+      <div class="card" style="margin-top:0;padding:0;overflow:hidden">
+        <table class="tbl">
+          <thead><tr><th>#</th><th>Subject</th><th>Tenant</th><th>Priority</th><th>Status</th><th>Created</th><th>Assigned to</th></tr></thead>
+          <tbody id="ticketTableBody">
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Ticket Detail -->
+    <div id="ticket-detail-view" style="display:none">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px">
+        <button class="btn btn-sm" onclick="closeTicket()">← Back</button>
+        <div style="font-size:16px;font-weight:600" id="ticketDetailTitle">TK-1042 · Payment gateway timeout</div>
+        <div style="margin-left:auto;display:flex;gap:8px">
+          <button class="btn btn-sm">Assign</button>
+          <button class="btn btn-primary btn-sm">Resolve</button>
+        </div>
+      </div>
+      <div class="ticket-layout">
+        <div>
+          <div class="ticket-thread" id="ticketThread">
+            <div class="message-block">
+              <div class="msg-avatar" style="background:#1a56db">JD</div>
+              <div class="msg-body">
+                <div class="msg-header"><span class="msg-name">John Doe (Customer)</span><span class="msg-time">2h ago</span></div>
+                <div class="msg-text">Hi team, our checkout is throwing a 504 timeout when connecting to the payment gateway. This started after your 2.4.1 update. It's affecting around 30% of transactions during peak hours. Please advise urgently — we're losing revenue.</div>
+              </div>
+            </div>
+            <div class="message-block agent-block">
+              <div class="msg-avatar" style="background:#7c3aed">SA</div>
+              <div class="msg-body">
+                <div class="msg-header"><span class="msg-name">Sarah A. (Agent)</span><span class="msg-time">1h 40m ago</span></div>
+                <div class="msg-text">Hi John, I've escalated this to our payments team. Can you share the transaction IDs that are failing? I'd also check if your webhook endpoint timeout is set above 30s.</div>
+              </div>
+            </div>
+          </div>
+          <div class="reply-box" style="margin-top:16px">
+            <textarea id="replyInput" placeholder="Write a reply…"></textarea>
+            <div style="display:flex;gap:8px;margin-top:8px">
+              <button class="btn btn-primary btn-sm" onclick="sendReply()">Send reply</button>
+              <button class="btn btn-sm">Add note</button>
+              <button class="btn btn-sm">Attach file</button>
+            </div>
+          </div>
+        </div>
+        <!-- Meta sidebar -->
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="card-sm">
+            <div class="section-title">Ticket info</div>
+            <div class="meta-row"><span class="meta-key">ID</span><span class="meta-val tbl-id">TK-1042</span></div>
+            <div class="meta-row"><span class="meta-key">Status</span><span class="meta-val"><span class="badge badge-open">Open</span></span></div>
+            <div class="meta-row"><span class="meta-key">Priority</span><span class="meta-val"><span class="badge badge-urgent">Urgent</span></span></div>
+            <div class="meta-row"><span class="meta-key">Tenant</span><span class="meta-val"><span class="tag">Acme Corp</span></span></div>
+            <div class="meta-row"><span class="meta-key">Category</span><span class="meta-val">Payments</span></div>
+            <div class="meta-row"><span class="meta-key">Created</span><span class="meta-val">2h ago</span></div>
+          </div>
+          <div class="card-sm">
+            <div class="section-title">Customer</div>
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+              <div class="msg-avatar" style="background:#1a56db;width:36px;height:36px;font-size:13px">JD</div>
+              <div><div style="font-weight:500;font-size:13px">John Doe</div><div style="font-size:11px;color:var(--txt2)">john@acmecorp.com</div></div>
+            </div>
+            <div class="meta-row"><span class="meta-key">Plan</span><span class="meta-val">Pro</span></div>
+            <div class="meta-row"><span class="meta-key">Open tickets</span><span class="meta-val">3</span></div>
+          </div>
+          <div class="card-sm">
+            <div class="section-title">Assigned agent</div>
+            <div style="display:flex;align-items:center;gap:10px">
+              <div class="msg-avatar" style="background:#7c3aed;width:36px;height:36px;font-size:13px">SA</div>
+              <div><div style="font-weight:500;font-size:13px">Sarah A.</div><div style="font-size:11px;color:var(--txt2)">Level 2 Support</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW: Customer Portal -->
+  <div class="content" id="view-portal">
+    <div class="portal-header">
+      <div class="portal-h1">Acme Corp · Help Center</div>
+      <div class="portal-sub">How can we help you today?</div>
+    </div>
+
+    <div class="portal-grid" style="margin-bottom:20px">
+      <div class="portal-action" onclick="sendPrompt('Build the new ticket submission form for the customer portal')">
+        <div class="portal-icon">✦</div>
+        <div><div class="portal-action-name">Submit a new ticket</div><div class="portal-action-desc">Describe your issue and get help fast</div></div>
+      </div>
+      <div class="portal-action" onclick="switchTab('tickets')">
+        <div class="portal-icon">◈</div>
+        <div><div class="portal-action-name">My tickets</div><div class="portal-action-desc">Track status of open requests</div></div>
+      </div>
+      <div class="portal-action" onclick="sendPrompt('Add a searchable knowledge base section to the customer portal')">
+        <div class="portal-icon">⊞</div>
+        <div><div class="portal-action-name">Knowledge base</div><div class="portal-action-desc">Browse guides and documentation</div></div>
+      </div>
+      <div class="portal-action" onclick="sendPrompt('Add a live chat widget to the customer portal')">
+        <div class="portal-icon">◎</div>
+        <div><div class="portal-action-name">Live chat</div><div class="portal-action-desc">Talk to a support agent now</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row-between" style="margin-bottom:12px">
+        <div class="section-title" style="margin-bottom:0">My recent tickets</div>
+        <button class="btn btn-primary btn-sm">+ New ticket</button>
+      </div>
+      <table class="tbl">
+        <thead><tr><th>#</th><th>Subject</th><th>Status</th><th>Last update</th></tr></thead>
+        <tbody>
+          <tr onclick="openTicket('TK-1042')"><td class="tbl-id">TK-1042</td><td>Payment gateway timeout on checkout</td><td><span class="badge badge-open">Open</span></td><td>2h ago</td></tr>
+          <tr><td class="tbl-id">TK-1038</td><td>Need to add a team member to account</td><td><span class="badge badge-resolved">Resolved</span></td><td>3 days ago</td></tr>
+          <tr><td class="tbl-id">TK-1031</td><td>Invoice not matching usage report</td><td><span class="badge badge-closed">Closed</span></td><td>1 week ago</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const tickets=[
+  {id:'TK-1042',subject:'Payment gateway timeout on checkout',tenant:'Acme Corp',priority:'Urgent',status:'Open',created:'2h ago',agent:'Sarah A.'},
+  {id:'TK-1041',subject:'API rate limit hitting in bulk export',tenant:'Stellar Labs',priority:'Medium',status:'In progress',created:'4h ago',agent:'James T.'},
+  {id:'TK-1040',subject:'Dashboard not loading on Safari 17',tenant:'Orbit Media',priority:'Low',status:'Resolved',created:'1d ago',agent:'Maria L.'},
+  {id:'TK-1039',subject:'SSO login loop after password reset',tenant:'Acme Corp',priority:'Urgent',status:'Open',created:'5h ago',agent:'Unassigned'},
+  {id:'TK-1038',subject:'Need to add team member to account',tenant:'Acme Corp',priority:'Low',status:'Resolved',created:'3d ago',agent:'James T.'},
+  {id:'TK-1037',subject:'Webhook payload missing user_id field',tenant:'Stellar Labs',priority:'Medium',status:'In progress',created:'2d ago',agent:'Sarah A.'},
+  {id:'TK-1036',subject:'Email notifications delayed by 30+ minutes',tenant:'Nova Tech',priority:'Medium',status:'Open',created:'2d ago',agent:'Maria L.'},
+  {id:'TK-1035',subject:'CSV export includes deleted records',tenant:'Orbit Media',priority:'Low',status:'Resolved',created:'4d ago',agent:'James T.'},
+];
+
+const statusClass={Open:'badge-open','In progress':'badge-progress',Resolved:'badge-resolved',Closed:'badge-closed'};
+const prioClass={Urgent:'badge-urgent',Medium:'badge-medium',Low:'badge-low'};
+const dotClass={Urgent:'dot-urgent',Medium:'dot-medium',Low:'dot-low'};
+
+function renderTickets(){
+  const tbody=document.getElementById('ticketTableBody');
+  tbody.innerHTML=tickets.map(t=>`
+    <tr onclick="openTicket('${t.id}')">
+      <td class="tbl-id">${t.id}</td>
+      <td>${t.subject}</td>
+      <td><span class="tag">${t.tenant}</span></td>
+      <td><span class="badge ${prioClass[t.priority]}"><span class="dot ${dotClass[t.priority]}"></span>${t.priority}</span></td>
+      <td><span class="badge ${statusClass[t.status]}">${t.status}</span></td>
+      <td style="color:var(--txt2)">${t.created}</td>
+      <td style="color:var(--txt2)">${t.agent}</td>
+    </tr>`).join('');
+}
+
+function switchTab(tab){
+  document.querySelectorAll('.nav-tab').forEach((t,i)=>{
+    const tabs=['login','dashboard','tickets','portal'];
+    t.classList.toggle('active',tabs[i]===tab);
+  });
+  document.querySelectorAll('.content').forEach(c=>c.classList.remove('active'));
+  document.getElementById('view-'+tab).classList.add('active');
+  if(tab==='tickets'){renderTickets();document.getElementById('ticket-list-view').style.display='';document.getElementById('ticket-detail-view').style.display='none';}
+}
+
+function switchView(tab){switchTab(tab)}
+
+function openTicket(id){
+  const t=tickets.find(x=>x.id===id);
+  if(!t)return;
+  document.getElementById('ticketDetailTitle').textContent=t.id+' · '+t.subject;
+  document.getElementById('ticket-list-view').style.display='none';
+  document.getElementById('ticket-detail-view').style.display='block';
+  switchTab('tickets');
+  document.getElementById('ticket-list-view').style.display='none';
+  document.getElementById('ticket-detail-view').style.display='block';
+}
+
+function closeTicket(){
+  document.getElementById('ticket-list-view').style.display='';
+  document.getElementById('ticket-detail-view').style.display='none';
+}
+
+function sendReply(){
+  const inp=document.getElementById('replyInput');
+  const txt=inp.value.trim();
+  if(!txt)return;
+  const thread=document.getElementById('ticketThread');
+  const div=document.createElement('div');
+  div.className='message-block agent-block';
+  div.innerHTML=`<div class="msg-avatar" style="background:#059669;width:32px;height:32px;font-size:11px;font-weight:600;color:#fff;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center">ME</div>
+    <div class="msg-body"><div class="msg-header"><span class="msg-name">You (Agent)</span><span class="msg-time">Just now</span></div><div class="msg-text">${txt}</div></div>`;
+  thread.appendChild(div);
+  inp.value='';
+  div.scrollIntoView({behavior:'smooth'});
+}
+
+let currentRole='Agent';
+function toggleRole(el,role){
+  document.querySelectorAll('.login-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  currentRole=role;
+  document.getElementById('roleLabel').textContent=role;
+}
+
+function doLogin(){
+  const slug=document.getElementById('orgSlug').value||'acme-corp';
+  const tenantName=slug.replace(/-/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
+  document.getElementById('activeTenantBadge').textContent=tenantName;
+  const initials=currentRole==='Customer'?'CU':currentRole.substring(0,2).toUpperCase();
+  document.getElementById('userAvatar').textContent=initials;
+  switchTab(currentRole==='Customer'?'portal':'dashboard');
+}
+
+function selectTenant(el,name,initials,color){
+  document.querySelectorAll('.tenant-card').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('activeTenantBadge').textContent=name;
+}
+
+function filterTenant(val){
+  const m={all:['142','67','891','94%'],acme:['58','24','312','96%'],stellar:['36','18','204','92%'],orbit:['24','12','180','93%']};
+  const d=m[val]||m.all;
+  ['m1','m2','m3','m4'].forEach((id,i)=>document.getElementById(id).textContent=d[i]);
+}
+
+renderTickets();
+</script>
